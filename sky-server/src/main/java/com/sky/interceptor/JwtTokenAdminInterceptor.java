@@ -1,6 +1,9 @@
 package com.sky.interceptor;
 
+import com.sky.constant.HttpStatusConstant;
 import com.sky.constant.JwtClaimsConstant;
+import com.sky.context.BaseContext;
+import com.sky.exception.NotLoginException;
 import com.sky.properties.JwtProperties;
 import com.sky.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
@@ -41,17 +44,24 @@ public class JwtTokenAdminInterceptor implements HandlerInterceptor {
         //1、从请求头中获取令牌
         String token = request.getHeader(jwtProperties.getAdminTokenName());
 
+        //如果请求中没有token字段则重定向到登录页面
+        if(token == null){
+            throw new NotLoginException("未登录或者登录过期");
+
+        }
         //2、校验令牌
         try {
             log.info("jwt校验:{}", token);
             Claims claims = JwtUtil.parseJWT(jwtProperties.getAdminSecretKey(), token);
             Long empId = Long.valueOf(claims.get(JwtClaimsConstant.EMP_ID).toString());
+            //在验证的时候将threadLocal作为键，empid作为值存放到ThreadLocalMap中
+            BaseContext.setCurrentId(empId);
             log.info("当前员工id：", empId);
             //3、通过，放行
             return true;
         } catch (Exception ex) {
             //4、不通过，响应401状态码
-            response.setStatus(401);
+            response.setStatus(HttpStatusConstant.UNAUTHORIZED);
             return false;
         }
     }
