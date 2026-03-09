@@ -14,7 +14,7 @@ public class HttpStatusConstant {
     /**
      * 请求成功（通用）
      */
-    public static final int OK = 200;
+    public static final int OK = 1;
 
 
     // ===================== 客户端错误状态码（4xx）=====================
